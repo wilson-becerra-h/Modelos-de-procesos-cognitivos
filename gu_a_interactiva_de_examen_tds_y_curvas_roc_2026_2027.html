@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Definitiva TDS & Curvas ROC — Examen 2026/2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX para renderizado matemático impecable -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #0f172a; }
+        .katex { font-size: 1.05em; }
+        .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08); }
+        input[type=range] { accent-color: #4f46e5; cursor: pointer; }
+        .glass-nav { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Barra de Navegación Fija -->
+    <nav class="sticky top-0 z-50 glass-nav border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded-lg text-sm tracking-wide">TDS I & II</span>
+                    <span class="font-extrabold text-slate-800 text-lg hidden sm:inline">Cheat-Sheet Visual & Simulador ROC</span>
+                </div>
+                <div class="flex space-x-1 sm:space-x-3 text-xs sm:text-sm font-medium overflow-x-auto py-2">
+                    <a href="#paso1" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">1. Matriz</a>
+                    <a href="#paso2" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">2. Mod. General</a>
+                    <a href="#paso3" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">3. Simulador Normal & ROC</a>
+                    <a href="#esquema" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">4. Esquema Total</a>
+                    <a href="#examen" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">5. Examen & Ejercicios</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabecera Hero -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white py-10 px-4 border-b border-indigo-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center space-x-2 bg-indigo-500/20 border border-indigo-400/30 rounded-full px-3 py-1 text-xs font-semibold text-indigo-200 mb-3">
+                        <span>Curso 2026/2027</span>
+                        <span>•</span>
+                        <span>Toma de Decisiones bajo Incertidumbre</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Teoría de Detección de Señales (TDS) & Curvas ROC</h1>
+                    <p class="mt-2 text-slate-300 max-w-2xl text-sm sm:text-base">
+                        Guía visual concisa de examen: separa la <strong class="text-indigo-300">Sensibilidad ($\delta, d'$)</strong> del <strong class="text-rose-300">Sesgo o Criterio ($x_c, \beta, c$)</strong> conectando integrales, distribuciones normales y geometría ROC.
+                    </p>
+                </div>
+                <!-- Leyenda de Código de Colores -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-xs space-y-2 shrink-0">
+                    <div class="font-bold text-slate-200 uppercase tracking-wider mb-1">Código Visual de Estudio</div>
+                    <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span><span><strong>Señal ($S$):</strong> Distribución $f(x|\text{Señal})$, Aciertos ($H$)</span></div>
+                    <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span><span><strong>Ruido ($R$):</strong> Distribución $f(x|\text{Ruido})$, Falsa Alarma ($FA$)</span></div>
+                    <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span><span><strong>Criterio ($x_c$):</strong> Umbral de decisión ($c, \beta, L(x)$)</span></div>
+                    <div class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span><span><strong>Sensibilidad:</strong> Distancia real ($\delta, d'$) y Curva ROC</span></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- ========================================================= -->
+        <!-- PASO 1: TAREA SÍ/NO Y MATRIZ DE CONFUSIÓN INTERACTIVA -->
+        <!-- ========================================================= -->
+        <section id="paso1" class="scroll-mt-20">
+            <div class="flex items-center space-x-3 mb-4">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm">1</span>
+                <h2 class="text-2xl font-bold text-slate-900">Tarea Sí/No, Matriz de Confusión y Distribución Muestral</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Calculadora Interactiva Matriz de Confusión -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                        <h3 class="font-bold text-slate-800">Calculadora Matriz de Confusión (Interactiva)</h3>
+                        <div class="flex space-x-2">
+                            <button onclick="cargarEjemploMatriz(1)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Cargar Ejemplo I (PPT)</button>
+                            <button onclick="cargarEjemploMatriz(2)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">Cargar Ejemplo II (PPT)</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-center border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700">
+                                    <th class="p-3 border border-slate-200 rounded-tl-xl text-left">Estímulo Presentado</th>
+                                    <th class="p-3 border border-slate-200 text-emerald-700 font-bold">Respuesta "SÍ"</th>
+                                    <th class="p-3 border border-slate-200 text-slate-600 font-bold">Respuesta "NO"</th>
+                                    <th class="p-3 border border-slate-200 rounded-tr-xl">Total Ensayos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Fila Señal -->
+                                <tr class="bg-blue-50/40">
+                                    <td class="p-3 border border-slate-200 text-left font-bold text-blue-800">
+                                        SEÑAL ($S$)<br>
+                                        <span class="text-xs font-normal text-slate-500">$P(\text{Señal}) = n_S / N$</span>
+                                    </td>
+                                    <td class="p-3 border border-slate-200">
+                                        <div class="text-xs font-bold text-emerald-700 mb-1">Aciertos ($n_H$)</div>
+                                        <input type="number" id="in_nH" value="52" min="1" class="w-20 text-center font-mono font-bold border border-emerald-300 rounded-lg py-1 bg-white focus:ring-2 focus:ring-emerald-500" oninput="actualizarMatriz()">
+                                        <div class="mt-1 text-xs font-mono text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 inline-block" id="out_PH">PH = 0.260</div>
+                                    </td>
+                                    <td class="p-3 border border-slate-200">
+                                        <div class="text-xs font-bold text-slate-500 mb-1">Omisiones ($n_M$)</div>
+                                        <input type="number" id="in_nM" value="148" min="0" class="w-20 text-center font-mono border border-slate-300 rounded-lg py-1 bg-white focus:ring-2 focus:ring-indigo-500" oninput="actualizarMatriz()">
+                                        <div class="mt-1 text-xs font-mono text-slate-600" id="out_PM">PM = 0.740</div>
+                                    </td>
+                                    <td class="p-3 border border-slate-200 font-mono font-bold text-blue-900" id="out_nS">200</td>
+                                </tr>
+                                <!-- Fila Ruido -->
+                                <tr class="bg-amber-50/40">
+                                    <td class="p-3 border border-slate-200 text-left font-bold text-amber-800">
+                                        RUIDO ($R$)<br>
+                                        <span class="text-xs font-normal text-slate-500">$P(\text{Ruido}) = n_R / N$</span>
+                                    </td>
+                                    <td class="p-3 border border-slate-200">
+                                        <div class="text-xs font-bold text-rose-700 mb-1">Falsa Alarma ($n_{FA}$)</div>
+                                        <input type="number" id="in_nFA" value="34" min="1" class="w-20 text-center font-mono font-bold border border-rose-300 rounded-lg py-1 bg-white focus:ring-2 focus:ring-rose-500" oninput="actualizarMatriz()">
+                                        <div class="mt-1 text-xs font-mono text-rose-800 bg-rose-100 rounded px-1.5 py-0.5 inline-block" id="out_PFA">PFA = 0.170</div>
+                                    </td>
+                                    <td class="p-3 border border-slate-200">
+                                        <div class="text-xs font-bold text-slate-500 mb-1">Rechazo Corr. ($n_{CR}$)</div>
+                                        <input type="number" id="in_nCR" value="166" min="0" class="w-20 text-center font-mono border border-slate-300 rounded-lg py-1 bg-white focus:ring-2 focus:ring-indigo-500" oninput="actualizarMatriz()">
+                                        <div class="mt-1 text-xs font-mono text-slate-600" id="out_PCR">PCR = 0.830</div>
+                                    </td>
+                                    <td class="p-3 border border-slate-200 font-mono font-bold text-amber-900" id="out_nR">200</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-slate-50 font-semibold text-xs text-slate-600">
+                                    <td class="p-2.5 border border-slate-200 text-left">Total ($N = n_S + n_R$)</td>
+                                    <td class="p-2.5 border border-slate-200 font-mono" id="out_nSi">n_Sí = 86</td>
+                                    <td class="p-2.5 border border-slate-200 font-mono" id="out_nNo">n_No = 314</td>
+                                    <td class="p-2.5 border border-slate-200 font-mono font-bold text-slate-900" id="out_N">N = 400</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Resultados Instantáneos de TDS Normal para esta matriz -->
+                    <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-900 text-white p-3.5 rounded-xl text-center">
+                        <div>
+                            <div class="text-[11px] text-slate-400">$\hat{z}_{FA}$ / $\hat{z}_H$</div>
+                            <div class="font-mono text-xs sm:text-sm font-bold text-indigo-300" id="mat_zs">0.954 / 0.643</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">Sensibilidad ($d'$)</div>
+                            <div class="font-mono text-sm sm:text-base font-extrabold text-emerald-400" id="mat_d">0.311</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">Criterio ($\hat{c}$)</div>
+                            <div class="font-mono text-sm sm:text-base font-extrabold text-rose-400" id="mat_c">0.798</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">Razón ($\hat{\beta}$ / $\ln\hat{\beta}$)</div>
+                            <div class="font-mono text-xs sm:text-sm font-bold text-amber-300" id="mat_b">1.282 / 0.248</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Propiedades Matemáticas y Binomial (Diap. 3-7 y 19 TDS I) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-hover">
+                        <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Relaciones de Probabilidad Condicional
+                        </h4>
+                        <div class="space-y-2 text-sm text-slate-700">
+                            <div class="p-2.5 bg-blue-50/70 rounded-xl border border-blue-100">
+                                $$P_H = P(\text{Sí} \mid \text{Señal}) = \frac{n_H}{n_{\text{Señal}}} \quad \Rightarrow \quad P_M = 1 - P_H$$
+                            </div>
+                            <div class="p-2.5 bg-amber-50/70 rounded-xl border border-amber-100">
+                                $$P_{FA} = P(\text{Sí} \mid \text{Ruido}) = \frac{n_{FA}}{n_{\text{Ruido}}} \quad \Rightarrow \quad P_{CR} = 1 - P_{FA}$$
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">
+                                <strong>Nota clave de examen:</strong> Las filas suman 1 (probabilidades condicionales al estímulo), pero $P_H + P_{FA}$ <strong>NO</strong> tiene por qué sumar 1. Probabilidades <em>a priori</em>: $P(\text{Señal}) + P(\text{Ruido}) = 1$.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 card-hover">
+                        <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Distribución Estadística de $n_H$ y $n_{FA}$ (Diap. 19)
+                        </h4>
+                        <p class="text-xs text-slate-600 mb-2">
+                            Dado un criterio fijo $x_c$, los conteos empíricos son variables aleatorias discretas que siguen una <strong>Distribución Binomial</strong>:
+                        </p>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-sm space-y-1">
+                            <div>$$n_H \sim B\big(n_{\text{Señal}},\; \pi_H = 1 - F(x_c \mid \text{Señal})\big)$$</div>
+                            <div>$$n_{FA} \sim B\big(n_{\text{Ruido}},\; \pi_{FA} = 1 - F(x_c \mid \text{Ruido})\big)$$</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PASO 2: MODELO GENERAL (INTEGRALES Y RAZÓN VEROSIMILITUD) -->
+        <!-- ========================================================= -->
+        <section id="paso2" class="scroll-mt-20">
+            <div class="flex items-center space-x-3 mb-4">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm">2</span>
+                <h2 class="text-2xl font-bold text-slate-900">Modelo General: Densidades, Integrales, $L(x)$ y Criterio Óptimo</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Tarjeta 1: Integrales y Función de Distribución -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-hover flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">1. Áreas bajo la curva</span>
+                        <h3 class="font-bold text-lg text-slate-800 mt-3 mb-2">Integrales y Función Acumulada $F(x)$</h3>
+                        <p class="text-xs text-slate-600 mb-3">
+                            El sujeto responde <strong>"Sí"</strong> siempre que la evidencia sensorial $X \ge x_c$. Geométricamente es el área a la derecha de $x_c$:
+                        </p>
+                        <div class="space-y-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div class="text-blue-900 font-medium">
+                                $$P(\text{Sí}\mid\text{Señal}) = \int_{x_c}^{+\infty} f(x\mid\text{Señal})\,dx = 1 - F(x_c\mid\text{Señal})$$
+                            </div>
+                            <div class="border-t border-slate-200 pt-2 text-amber-900 font-medium">
+                                $$P(\text{Sí}\mid\text{Ruido}) = \int_{x_c}^{+\infty} f(x\mid\text{Ruido})\,dx = 1 - F(x_c\mid\text{Ruido})$$
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs text-slate-500 bg-indigo-50/50 p-2.5 rounded-lg border border-indigo-100">
+                        <strong>Curva ROC paramétrica (Diap. 18):</strong> Al variar $x_c \in (-\infty, +\infty)$, se trazan los pares $\big(1 - F(x_c\mid\text{Ruido}),\; 1 - F(x_c\mid\text{Señal})\big)$.
+                    </div>
+                </div>
+
+                <!-- Tarjeta 2: Razón de Verosimilitud L(x) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-hover flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md">2. Regla de Decisión</span>
+                        <h3 class="font-bold text-lg text-slate-800 mt-3 mb-2">Razón de Verosimilitud $L(x)$</h3>
+                        <p class="text-xs text-slate-600 mb-3">
+                            Cociente entre la altura de la densidad de Señal y la de Ruido en un punto $x$:
+                        </p>
+                        <div class="space-y-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div>
+                                $$L(x) = \frac{f(x\mid\text{Señal})}{f(x\mid\text{Ruido})}, \quad 0 \le L(x) < \infty$$
+                            </div>
+                            <div class="border-t border-slate-200 pt-2">
+                                $$\ln L(x) = \ln f(x\mid\text{Señal}) - \ln f(x\mid\text{Ruido})$$
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs text-slate-600 bg-rose-50/60 p-2.5 rounded-lg border border-rose-100">
+                        <strong>Regla general:</strong> Responder <strong>"Sí"</strong> (generando $H$ o $FA$) si $L(x) \ge \beta_{\text{criterio}}$. Cuando $x = x_c$, entonces $L(x_c) = \beta$.
+                    </div>
+                </div>
+
+                <!-- Tarjeta 3: Ejemplo Gamma/Erlang y Maximización P(R_Corr) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-hover flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">3. Caso No-Normal (Diap. 9, 13, 15)</span>
+                        <h3 class="font-bold text-lg text-slate-800 mt-3 mb-2">Ejemplo Erlang & Decisión Óptima</h3>
+                        <p class="text-xs text-slate-600 mb-2">
+                            Densidad asimétrica para $x \ge 0$ con parámetro $\beta_i$ ($\beta_R=0.1$, $\beta_S=0.2$):
+                        </p>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs space-y-1.5">
+                            <div>$$f(x\mid\beta) = \frac{x \cdot e^{-x/\beta}}{\beta^2} \;\Rightarrow\; F(x\mid\beta) = 1 - \frac{e^{-x/\beta}(\beta + x)}{\beta}$$</div>
+                            <div class="border-t border-slate-200 pt-1 text-emerald-900 font-semibold">
+                                $$L(x) = \left(\frac{\beta_R}{\beta_S}\right)^2 e^{x\left(\frac{1}{\beta_R} - \frac{1}{\beta_S}\right)}$$
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-600 bg-emerald-50/70 p-2.5 rounded-lg border border-emerald-200">
+                        <strong>Maximizar $P(R_{\text{Corr}})$ (Diap. 15):</strong><br>
+                        $P(R_{\text{Corr}}) = P(S)[1-F(x_c|S)] + P(R)F(x_c|R)$<br>
+                        Derivando e igualando a 0: $\beta_{\text{óptimo}} = L(x_c) = \frac{P(\text{Ruido})}{P(\text{Señal})}$.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PASO 3: SIMULADOR GRÁFICO DINÁMICO DUAL SINCRONIZADO -->
+        <!-- ========================================================= -->
+        <section id="paso3" class="scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-center space-x-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm">3</span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Simulador Dinámico: Modelo Normal (Homocedástico vs Heterocedástico)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Mueve el criterio $x_c$, la sensibilidad $\delta$ o la varianza $\sigma_{\text{Señal}}$ y observa ambas gráficas sincronizadas.</p>
+                    </div>
+                </div>
+                <!-- Presets rápidos -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setSimPreset('ej1')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-white hover:bg-slate-700 transition">Preset Ejemplo I ($d'=0.311$)</button>
+                    <button onclick="setSimPreset('ej2')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-100 text-indigo-800 hover:bg-indigo-200 transition">Preset Ejemplo II ($d'=0.713$)</button>
+                    <button onclick="setSimPreset('hetero')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 transition">Preset Heterocedástico ($\sigma_S=1.5$)</button>
+                </div>
+            </div>
+
+            <!-- Panel Principal del Simulador -->
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+                <!-- Controles Superiores (Sliders) -->
+                <div class="bg-slate-50 border-b border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Slider Criterio xc -->
+                    <div class="bg-white p-3.5 rounded-xl border border-rose-200 shadow-xs">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="slider_xc" class="text-xs font-bold text-rose-700">Criterio de Decisión ($x_c$)</label>
+                            <span id="val_xc" class="font-mono text-xs font-extrabold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">0.95</span>
+                        </div>
+                        <input type="range" id="slider_xc" min="-2.5" max="4.5" step="0.01" value="0.95" class="w-full" oninput="updateSimulator()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>Laxista (Más "Sí")</span>
+                            <span>Estricto (Más "No")</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider Media Señal (Sensibilidad) -->
+                    <div class="bg-white p-3.5 rounded-xl border border-blue-200 shadow-xs">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="slider_muS" class="text-xs font-bold text-blue-700">Media Señal ($\mu_S$) [$\mu_R=0$]</label>
+                            <span id="val_muS" class="font-mono text-xs font-extrabold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">0.31</span>
+                        </div>
+                        <input type="range" id="slider_muS" min="0.0" max="3.5" step="0.01" value="0.311" class="w-full" oninput="updateSimulator()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>Solapamiento total</span>
+                            <span>Alta separación</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider Sigma Señal (Homocedástico vs Heterocedástico) -->
+                    <div class="bg-white p-3.5 rounded-xl border border-indigo-200 shadow-xs">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="slider_sigS" class="text-xs font-bold text-indigo-700">Desv. Típica Señal ($\sigma_S$) [$\sigma_R=1$]</label>
+                            <span id="val_sigS" class="font-mono text-xs font-extrabold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">1.00</span>
+                        </div>
+                        <input type="range" id="slider_sigS" min="0.5" max="2.2" step="0.05" value="1.0" class="w-full" oninput="updateSimulator()">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-medium" id="label_modelo_tipo">
+                            <span class="text-emerald-600 font-bold">● Modelo Homocedástico ($\sigma_R=\sigma_S$)</span>
+                        </div>
+                    </div>
+
+                    <!-- Selector Modo Espacio Derecho (ROC vs z-ROC) -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                        <span class="text-xs font-bold text-slate-700 mb-1.5">Vista Gráfica Derecha:</span>
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-lg">
+                            <button id="btn_mode_roc" onclick="setRightChartMode('roc')" class="py-1.5 px-2 text-xs font-bold rounded-md bg-indigo-600 text-white shadow-xs transition">Curva ROC</button>
+                            <button id="btn_mode_zroc" onclick="setRightChartMode('zroc')" class="py-1.5 px-2 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition">Recta z-ROC</button>
+                        </div>
+                        <div class="text-[10px] text-slate-500 mt-1.5 text-center" id="roc_subtitle">Ejes: $P_{FA}$ (X) vs $P_H$ (Y)</div>
+                    </div>
+                </div>
+
+                <!-- Lienzos (Canvas) Lado a Lado -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                    <!-- Canvas Izquierdo: Distribuciones de Probabilidad -->
+                    <div class="p-4 sm:p-6 flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-sm sm:text-base text-slate-800">A. Distribuciones $f(x\mid\text{Ruido})$ y $f(x\mid\text{Señal})$</h3>
+                            <span class="text-xs font-mono text-slate-500">Área derecha de $x_c$</span>
+                        </div>
+                        <div class="relative w-full h-72 sm:h-80 bg-slate-50/50 rounded-xl border border-slate-100">
+                            <canvas id="canvasDist"></canvas>
+                        </div>
+                        <div class="mt-3 flex flex-wrap justify-center gap-4 text-xs">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-500/40 border border-amber-600 inline-block"></span> $P_{FA} = 1 - \Phi(z_{FA})$</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-blue-500/35 border border-blue-600 inline-block"></span> $P_H = 1 - \Phi(z_H)$</span>
+                            <span class="flex items-center gap-1.5"><span class="w-0.5 h-3.5 bg-rose-600 inline-block"></span> Umbral $x_c$</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Derecho: Curva ROC / Recta z-ROC -->
+                    <div class="p-4 sm:p-6 flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-sm sm:text-base text-slate-800" id="right_chart_title">B. Espacio ROC: $P(\text{Sí}\mid\text{Señal})$ vs $P(\text{Sí}\mid\text{Ruido})$</h3>
+                            <span class="text-xs font-mono text-indigo-600 font-semibold" id="auc_badge">AUC = 0.587</span>
+                        </div>
+                        <div class="relative w-full h-72 sm:h-80 bg-slate-50/50 rounded-xl border border-slate-100">
+                            <canvas id="canvasROC"></canvas>
+                        </div>
+                        <div class="mt-3 flex flex-wrap justify-center gap-4 text-xs text-slate-600" id="right_chart_legend">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Punto actual $(P_{FA}, P_H)$</span>
+                            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-indigo-600 inline-block"></span> Curva teórica para $\delta$ actual</span>
+                            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-b border-dashed border-slate-400 inline-block"></span> Azar ($\delta = 0$)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Inferior de Lectura Matemática en Tiempo Real -->
+                <div class="bg-slate-900 text-slate-100 p-5 border-t border-slate-800">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
+                        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                            <div class="text-[11px] text-amber-300 font-semibold">$P_{FA}$ / $z_{FA}$</div>
+                            <div class="font-mono text-sm font-bold mt-0.5" id="sim_fa">0.171 / 0.950</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">$z_{FA} = \frac{x_c - \mu_R}{\sigma_R}$</div>
+                        </div>
+                        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                            <div class="text-[11px] text-blue-300 font-semibold">$P_H$ / $z_H$</div>
+                            <div class="font-mono text-sm font-bold mt-0.5" id="sim_h">0.261 / 0.639</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">$z_H = \frac{x_c - \mu_S}{\sigma_S}$</div>
+                        </div>
+                        <div class="bg-emerald-950/80 p-3 rounded-xl border border-emerald-700/60">
+                            <div class="text-[11px] text-emerald-300 font-semibold">Sensibilidad ($\delta$ o $d'$)</div>
+                            <div class="font-mono text-base font-extrabold text-emerald-400 mt-0.5" id="sim_delta">0.311</div>
+                            <div class="text-[10px] text-emerald-200/70 mt-0.5" id="sim_delta_formula">$\delta = z_{FA} - z_H$</div>
+                        </div>
+                        <div class="bg-rose-950/80 p-3 rounded-xl border border-rose-700/60">
+                            <div class="text-[11px] text-rose-300 font-semibold">Criterio ($c$)</div>
+                            <div class="font-mono text-base font-extrabold text-rose-400 mt-0.5" id="sim_c">0.795</div>
+                            <div class="text-[10px] text-rose-200/70 mt-0.5">$c = \frac{z_H + z_{FA}}{2}$</div>
+                        </div>
+                        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                            <div class="text-[11px] text-purple-300 font-semibold">Criterio ($\beta$ / $\ln\beta$)</div>
+                            <div class="font-mono text-sm font-bold text-purple-300 mt-0.5" id="sim_beta">1.28 / 0.25</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">$\beta = e^{(z_{FA}^2 - z_H^2)/2}$</div>
+                        </div>
+                        <div class="bg-indigo-950/90 p-3 rounded-xl border border-indigo-700/60">
+                            <div class="text-[11px] text-indigo-300 font-semibold">Ecuación Recta z-ROC</div>
+                            <div class="font-mono text-xs font-bold text-indigo-200 mt-1" id="sim_zroc_eq">zH = 1.00·zFA - 0.31</div>
+                            <div class="text-[10px] text-indigo-300/70 mt-0.5">Pendiente $= \sigma_R / \sigma_S$</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparativa Directa Homocedástico vs Heterocedástico (Diap. 7-10 TDS II) -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-emerald-500 shadow-sm">
+                    <h4 class="font-bold text-slate-900 text-base mb-2">Modelo Normal Homocedástico ($\sigma_{\text{Ruido}} = \sigma_{\text{Señal}} = \sigma$)</h4>
+                    <ul class="text-xs sm:text-sm text-slate-700 space-y-2">
+                        <li>• <strong>Supuesto:</strong> Ambas distribuciones normales tienen exactamente la misma dispersión ($\sigma$).</li>
+                        <li>• <strong>Sensibilidad ($d'$ o $\delta$):</strong> $\delta = \frac{\mu_S - \mu_R}{\sigma} = z_{FA} - z_H$.</li>
+                        <li>• <strong>Recta en espacio z-ROC:</strong> $z_H = z_{FA} - \delta$. Tiene <strong>pendiente = 1</strong> (paralela a la diagonal principal) e intercepto $-\delta$.</li>
+                        <li>• <strong>Simetría ROC:</strong> La curva ROC es simétrica respecto a la diagonal secundaria ($P_H + P_{FA} = 1$).</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-rose-500 shadow-sm">
+                    <h4 class="font-bold text-slate-900 text-base mb-2">Modelo Normal Heterocedástico ($\sigma_{\text{Ruido}} \neq \sigma_{\text{Señal}}$)</h4>
+                    <ul class="text-xs sm:text-sm text-slate-700 space-y-2">
+                        <li>• <strong>Supuesto:</strong> Varianzas distintas (habitualmente $\sigma_{\text{Señal}} > \sigma_{\text{Ruido}}$ en memoria/percepción).</li>
+                        <li>• <strong>Recta en espacio z-ROC (Diap. 9-10):</strong>
+                            $$z_H = \frac{\sigma_{\text{Ruido}}}{\sigma_{\text{Señal}}}\cdot z_{FA} - \frac{\sigma_{\text{Ruido}}}{\sigma_{\text{Señal}}}\cdot \frac{(\mu_{\text{Señal}} - \mu_{\text{Ruido}})}{\sigma_{\text{Ruido}}}$$
+                        </li>
+                        <li>• <strong>Clave de examen:</strong> La pendiente de la recta z-ROC es $m = \frac{\sigma_{\text{Ruido}}}{\sigma_{\text{Señal}}} \neq 1$. Si $\sigma_S > \sigma_R$, la pendiente es $< 1$ y la curva ROC se vuelve asimétrica.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PASO 4: ESQUEMA FINAL INTEGRADOR (FLUJO MATEMÁTICO) -->
+        <!-- ========================================================= -->
+        <section id="esquema" class="scroll-mt-20">
+            <div class="flex items-center space-x-3 mb-4">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm">4</span>
+                <h2 class="text-2xl font-bold text-slate-900">Esquema Final Integrador: Cómo se Relaciona Todo</h2>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <p class="text-sm text-slate-600 mb-6 text-center max-w-3xl mx-auto">
+                    Este flujo resume todo el proceso inferencial de la TDS: desde las respuestas observables del sujeto hasta la separación matemática entre su capacidad perceptiva/mnésica y su estrategia de respuesta.
+                </p>
+
+                <!-- Diagrama de Flujo en 5 Niveles -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch">
+                    
+                    <!-- Nivel 1 -->
+                    <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 flex flex-col justify-between relative">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Nivel 1: Empírico</span>
+                            <h4 class="font-bold text-slate-900 mt-2 text-sm">Matriz de Confusión</h4>
+                            <p class="text-xs text-slate-600 mt-1">Conteos brutos en $N$ ensayos:</p>
+                            <div class="mt-2 bg-white p-2 rounded-lg border border-slate-200 text-xs font-mono space-y-1">
+                                <div>• $n_H, n_M$ (en $n_S$)</div>
+                                <div>• $n_{FA}, n_{CR}$ (en $n_R$)</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-[11px] text-slate-500 italic">Contaminado por el sesgo de respuesta.</div>
+                    </div>
+
+                    <!-- Nivel 2 -->
+                    <div class="bg-amber-50/60 border-2 border-amber-300 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-200 text-amber-900 px-2 py-0.5 rounded">Nivel 2: Probabilidades</span>
+                            <h4 class="font-bold text-slate-900 mt-2 text-sm">Tasas e Integrales</h4>
+                            <div class="mt-2 bg-white p-2 rounded-lg border border-amber-200 text-xs space-y-1.5">
+                                <div>$P_H = \frac{n_H}{n_S} = \int_{x_c}^\infty f(x|S)dx$</div>
+                                <div>$P_{FA} = \frac{n_{FA}}{n_R} = \int_{x_c}^\infty f(x|R)dx$</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-[11px] text-amber-800 font-medium">Coordenadas $(P_{FA}, P_H)$ de un punto en el espacio ROC.</div>
+                    </div>
+
+                    <!-- Nivel 3 -->
+                    <div class="bg-indigo-50/70 border-2 border-indigo-300 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded">Nivel 3: Estandarización</span>
+                            <h4 class="font-bold text-slate-900 mt-2 text-sm">Puntuaciones Típicas $z$</h4>
+                            <p class="text-xs text-slate-600 mt-1">Inversa de la Normal Estándar $\Phi^{-1}$:</p>
+                            <div class="mt-2 bg-white p-2 rounded-lg border border-indigo-200 text-xs space-y-1">
+                                <div>$\hat{z}_H = \Phi^{-1}(1 - P_H)$</div>
+                                <div>$\hat{z}_{FA} = \Phi^{-1}(1 - P_{FA})$</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-[11px] text-indigo-800 font-medium">Nota: Si $P > 0.5 \Rightarrow z < 0$. Si $P < 0.5 \Rightarrow z > 0$.</div>
+                    </div>
+
+                    <!-- Nivel 4 -->
+                    <div class="bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded">Nivel 4: Disociación</span>
+                            <h4 class="font-bold text-slate-900 mt-2 text-sm">Parámetros Independientes</h4>
+                            <div class="mt-2 bg-white p-2 rounded-lg border border-emerald-200 text-xs space-y-1.5">
+                                <div class="text-emerald-900 font-semibold">Sensibilidad (Capacidad):<br>$d' = \hat{z}_{FA} - \hat{z}_H$</div>
+                                <div class="border-t border-slate-100 pt-1 text-rose-900 font-semibold">Criterio (Sesgo):<br>$\hat{c} = \frac{\hat{z}_H + \hat{z}_{FA}}{2}$<br>$\ln\hat{\beta} = \frac{\hat{z}_{FA}^2 - \hat{z}_H^2}{2}$</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-[11px] text-emerald-800 font-medium">$d'$ y $c$ son ortogonales (independientes).</div>
+                    </div>
+
+                    <!-- Nivel 5 -->
+                    <div class="bg-purple-50/70 border-2 border-purple-300 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-purple-200 text-purple-900 px-2 py-0.5 rounded">Nivel 5: Geometría ROC</span>
+                            <h4 class="font-bold text-slate-900 mt-2 text-sm">Curva ROC y Recta z-ROC</h4>
+                            <div class="mt-2 bg-white p-2 rounded-lg border border-purple-200 text-xs space-y-1.5">
+                                <div><strong>Isosensibilidad:</strong> Mover $x_c$ desplaza el punto sobre la <em>misma</em> curva ROC.</div>
+                                <div class="border-t border-slate-100 pt-1"><strong>Recta z-ROC:</strong><br>$z_H = \frac{\sigma_R}{\sigma_S}z_{FA} - \frac{\sigma_R}{\sigma_S}\delta$</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-[11px] text-purple-800 font-medium">Mayor área bajo ROC (AUC) = Mayor $\delta$.</div>
+                    </div>
+
+                </div>
+
+                <!-- Tabla Resumen de Interpretación de Parámetros -->
+                <div class="mt-6 overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-3 rounded-tl-xl">Parámetro</th>
+                                <th class="p-3">Fórmula Estimación</th>
+                                <th class="p-3">Valor Neutro (Sin sesgo / Azar)</th>
+                                <th class="p-3 rounded-tr-xl">Interpretación Psicológica y Estadística</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-slate-50/50">
+                            <tr>
+                                <td class="p-3 font-bold text-emerald-700">Sensibilidad ($d'$ o $\hat{\delta}$)</td>
+                                <td class="p-3 font-mono">$\hat{z}_{FA} - \hat{z}_H$</td>
+                                <td class="p-3 font-mono">$d' = 0$ (Diagonal ROC)</td>
+                                <td class="p-3">Distancia entre medias en unidades de $\sigma$. Mide la agudeza/discriminabilidad pura; <strong>no cambia</strong> si el sujeto cambia su criterio.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-rose-700">Criterio ($c$)</td>
+                                <td class="p-3 font-mono">$\frac{\hat{z}_H + \hat{z}_{FA}}{2}$</td>
+                                <td class="p-3 font-mono">$c = 0$ (Intersección curvas)</td>
+                                <td class="p-3">$c < 0$: Criterio <strong>laxo/liberal</strong> (dice mucho "Sí", sube $P_H$ y $P_{FA}$).<br>$c > 0$: Criterio <strong>estricto/conservador</strong> (dice mucho "No", bajan $P_H$ y $P_{FA}$).</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-purple-700">Razón Verosimilitud ($\beta$)</td>
+                                <td class="p-3 font-mono">$e^{\frac{\hat{z}_{FA}^2 - \hat{z}_H^2}{2}} = e^{d' \cdot c}$</td>
+                                <td class="p-3 font-mono">$\beta = 1$ ($\ln \beta = 0$)</td>
+                                <td class="p-3">Cociente de alturas $f(x_c|S)/f(x_c|R)$. $\beta < 1$: laxo; $\beta > 1$: conservador. Nota: $\ln(\beta) = d' \cdot c$.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PASO 5: PREGUNTAS DE EXAMEN Y EJERCICIOS RESUELTOS PPT -->
+        <!-- ========================================================= -->
+        <section id="examen" class="scroll-mt-20 space-y-8">
+            <div class="flex items-center space-x-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-sm">5</span>
+                <h2 class="text-2xl font-bold text-slate-900">Preguntas Tipo Examen y Ejercicios Resueltos (Basados en PPT)</h2>
+            </div>
+
+            <!-- BLOQUE A: PREGUNTAS TEÓRICAS INTERACTIVAS -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h3 class="font-bold text-lg text-slate-800 mb-4">A. Preguntas Teóricas Clave (Haz clic para comprobar tu respuesta)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <!-- Pregunta 1 -->
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                        <div class="font-semibold text-sm text-slate-900 mb-2">1. Si un observador mantiene constante su sensibilidad ($d'$) pero adopta un criterio más conservador (aumenta $x_c$), ¿qué ocurre en la gráfica ROC?</div>
+                        <button onclick="toggleAns('ans1')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">Mostrar / Ocultar Solución</button>
+                        <div id="ans1" class="hidden mt-2 p-3 bg-indigo-50 rounded-lg text-xs text-slate-800 border border-indigo-100">
+                            <strong>Respuesta:</strong> El punto $(P_{FA}, P_H)$ se desplaza <strong>hacia abajo y hacia la izquierda</strong> (disminuyen tanto $P_H$ como $P_{FA}$), pero permanece exactamente sobre la <strong>misma curva ROC</strong> (curva de isosensibilidad). El parámetro $c$ aumenta ($c > 0$) y $d'$ no varía.
+                        </div>
+                    </div>
+
+                    <!-- Pregunta 2 -->
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                        <div class="font-semibold text-sm text-slate-900 mb-2">2. En el espacio transformado z-ROC ($z_{FA}$ en eje X, $z_H$ en eje Y), obtenemos una recta con pendiente $0.75$. ¿Qué indica esto sobre las distribuciones subyacentes?</div>
+                        <button onclick="toggleAns('ans2')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">Mostrar / Ocultar Solución</button>
+                        <div id="ans2" class="hidden mt-2 p-3 bg-indigo-50 rounded-lg text-xs text-slate-800 border border-indigo-100">
+                            <strong>Respuesta:</strong> Indica un <strong>Modelo Normal Heterocedástico</strong>. Como la pendiente es $m = \frac{\sigma_{\text{Ruido}}}{\sigma_{\text{Señal}}} = 0.75 < 1$, se deduce que $\sigma_{\text{Señal}} > \sigma_{\text{Ruido}}$ (concretamente $\sigma_{\text{Señal}} = \frac{1}{0.75}\sigma_{\text{Ruido}} = 1.33\,\sigma_{\text{Ruido}}$).
+                        </div>
+                    </div>
+
+                    <!-- Pregunta 3 -->
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                        <div class="font-semibold text-sm text-slate-900 mb-2">3. ¿Cuál es la relación matemática exacta entre la función de densidad $f(x)$, la función de distribución $F(x)$ y la probabilidad de Acierto $P(H)$?</div>
+                        <button onclick="toggleAns('ans3')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">Mostrar / Ocultar Solución</button>
+                        <div id="ans3" class="hidden mt-2 p-3 bg-indigo-50 rounded-lg text-xs text-slate-800 border border-indigo-100">
+                            <strong>Respuesta:</strong> Dado que $F(x_c\mid\text{Señal}) = P(X \le x_c\mid\text{Señal}) = \int_{-\infty}^{x_c} f(x\mid\text{Señal})\,dx$, la probabilidad de responder "Sí" cuando hay señal es el área complementaria a la derecha de $x_c$:
+                            $$P(H) = P(\text{Sí}\mid\text{Señal}) = \int_{x_c}^{+\infty} f(x\mid\text{Señal})\,dx = 1 - F(x_c\mid\text{Señal})$$
+                        </div>
+                    </div>
+
+                    <!-- Pregunta 4 -->
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                        <div class="font-semibold text-sm text-slate-900 mb-2">4. ¿Por qué en los manuales modernos de TDS se prefiere el estadístico $c$ frente a $\beta$ como medida del sesgo de respuesta?</div>
+                        <button onclick="toggleAns('ans4')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">Mostrar / Ocultar Solución</button>
+                        <div id="ans4" class="hidden mt-2 p-3 bg-indigo-50 rounded-lg text-xs text-slate-800 border border-indigo-100">
+                            <strong>Respuesta:</strong> Porque $\ln(\beta) = d' \cdot c$. Esto significa que el valor de $\beta$ depende multiplicativamente de la sensibilidad $d'$ (si $d'=0$, $\beta$ siempre vale 1). En cambio, $c = \frac{z_H + z_{FA}}{2}$ es <strong>estadísticamente independiente</strong> de $d'$ y simétrico alrededor de 0.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- BLOQUE B: EJERCICIOS PRÁCTICOS RESUELTOS PASO A PASO -->
+            <div class="space-y-6">
+                <h3 class="font-bold text-lg text-slate-800">B. Ejercicios Prácticos Resueltos Paso a Paso (De las Diapositivas + Propuesto)</h3>
+
+                <!-- EJERCICIO 1 (PPT Diap. 5 y 8 TDS II) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-900 text-white px-6 py-3.5 flex justify-between items-center">
+                        <span class="font-bold text-sm sm:text-base">Ejercicio 1 (Ejemplo I de TDS II — Diap. 5 y 8): Estimación Completa y Recta z-ROC</span>
+                        <span class="text-xs bg-indigo-700 px-2.5 py-1 rounded-full font-mono">Resuelto</span>
+                    </div>
+                    <div class="p-6 text-sm text-slate-700 space-y-4">
+                        <p class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <strong>Enunciado:</strong> En una tarea de detección Sí/No con $N=400$ ensayos (200 con Señal y 200 con Ruido), un participante emite $52$ respuestas "Sí" ante la Señal y $34$ respuestas "Sí" ante el Ruido. Asumiendo un modelo normal homocedástico, calcule: (a) Matriz de probabilidades, (b) Sensibilidad $d'$, (c) Criterios $\hat{c}$, $\hat{\beta}$ y $\ln(\hat{\beta})$, y (d) Ecuación de la recta z-ROC.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                            <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2">
+                                <div class="font-bold text-blue-900">Paso 1: Probabilidades Empíricas</div>
+                                <div>$$P_H = \frac{52}{200} = 0.26 \quad (P_M = 1 - 0.26 = 0.74)$$</div>
+                                <div>$$P_{FA} = \frac{34}{200} = 0.17 \quad (P_{CR} = 1 - 0.17 = 0.83)$$</div>
+                                <div class="font-bold text-blue-900 pt-2">Paso 2: Transformación a Puntuaciones $z$</div>
+                                <div>$$\hat{z}_H = \Phi^{-1}(1 - 0.26) = \Phi^{-1}(0.74) = 0.643$$</div>
+                                <div>$$\hat{z}_{FA} = \Phi^{-1}(1 - 0.17) = \Phi^{-1}(0.83) = 0.954$$</div>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                                <div class="font-bold text-emerald-900">Paso 3: Sensibilidad ($d'$) y Criterios ($\hat{c}, \hat{\beta}$)</div>
+                                <div>$$d' = \hat{z}_{FA} - \hat{z}_H = 0.954 - 0.643 = \mathbf{0.311}$$</div>
+                                <div>$$\hat{c} = \frac{\hat{z}_H + \hat{z}_{FA}}{2} = \frac{0.643 + 0.954}{2} = \mathbf{0.7985} \text{ (Conservador)}$$</div>
+                                <div>$$\ln(\hat{\beta}) = \frac{0.954^2 - 0.643^2}{2} = \frac{0.910 - 0.413}{2} = \mathbf{0.248} \Rightarrow \hat{\beta} = e^{0.248} = \mathbf{1.282}$$</div>
+                                <div class="font-bold text-indigo-900 pt-1">Paso 4: Recta z-ROC (Diap. 8)</div>
+                                <div>$$z_H = z_{FA} - d' \;\Longrightarrow\; \mathbf{z_H = z_{FA} - 0.311}$$</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EJERCICIO 2 (PPT Diap. 6 TDS II) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-amber-800 text-white px-6 py-3.5 flex justify-between items-center">
+                        <span class="font-bold text-sm sm:text-base">Ejercicio 2 (Ejemplo II de TDS II — Diap. 6): Resolución Completa</span>
+                        <span class="text-xs bg-amber-600 px-2.5 py-1 rounded-full font-mono">Práctica Examen</span>
+                    </div>
+                    <div class="p-6 text-sm text-slate-700 space-y-3">
+                        <p class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <strong>Enunciado:</strong> En la diapositiva 6 de TDS II se presenta la siguiente tabla de frecuencias ($N=400$): ante <strong>Señal</strong> ($n_S=200$), responde "Sí" en $18$ ensayos y "No" en $182$; ante <strong>Ruido</strong> ($n_R=200$), responde "Sí" en $4$ ensayos y "No" en $196$. Calcule todos los parámetros del modelo normal homocedástico y compárelo con el Ejemplo I.
+                        </p>
+                        <button onclick="toggleAns('sol_ej2')" class="px-4 py-2 bg-amber-600 text-white text-xs font-bold rounded-lg hover:bg-amber-700 transition">Ver Resolución Paso a Paso</button>
+                        <div id="sol_ej2" class="hidden p-4 bg-amber-50/60 border border-amber-200 rounded-xl space-y-2 text-xs sm:text-sm">
+                            <div><strong>1. Probabilidades:</strong> $P_H = \frac{18}{200} = 0.09$ ($P_M = 0.91$); $\quad P_{FA} = \frac{4}{200} = 0.02$ ($P_{CR} = 0.98$).</div>
+                            <div><strong>2. Puntuaciones $z$:</strong>
+                                $\hat{z}_H = \Phi^{-1}(1 - 0.09) = \Phi^{-1}(0.91) = \mathbf{1.341}$; $\quad \hat{z}_{FA} = \Phi^{-1}(1 - 0.02) = \Phi^{-1}(0.98) = \mathbf{2.054}$.
+                            </div>
+                            <div><strong>3. Sensibilidad:</strong> $d' = 2.054 - 1.341 = \mathbf{0.713}$ (Mayor sensibilidad que en el Ejemplo I, donde $d'=0.311$).</div>
+                            <div><strong>4. Criterio:</strong> $\hat{c} = \frac{1.341 + 2.054}{2} = \mathbf{1.697}$; $\quad \ln(\hat{\beta}) = \frac{2.054^2 - 1.341^2}{2} = \mathbf{1.210} \Rightarrow \hat{\beta} = e^{1.210} = \mathbf{3.354}$.</div>
+                            <div><strong>5. Interpretación:</strong> El sujeto es <em>mucho más conservador</em> ($\hat{c}=1.697$ vs $0.798$), lo que explica por qué tiene tan pocos aciertos ($P_H=0.09$), a pesar de que su sensibilidad real ($d'=0.713$) es más del doble que en el Ejemplo I.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EJERCICIO 3 (Modelo General Integrales & L(x) Diap. 9-15 TDS I) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-emerald-900 text-white px-6 py-3.5 flex justify-between items-center">
+                        <span class="font-bold text-sm sm:text-base">Ejercicio 3 (Modelo General — Diap. 9, 13 y 15 TDS I): Integrales y Razón de Verosimilitud</span>
+                        <span class="text-xs bg-emerald-700 px-2.5 py-1 rounded-full font-mono">Modelo General</span>
+                    </div>
+                    <div class="p-6 text-sm text-slate-700 space-y-3">
+                        <p class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <strong>Enunciado:</strong> Considere el modelo de las diapositivas 9 y 13 con densidades $f(x\mid\beta) = \frac{x e^{-x/\beta}}{\beta^2}$ para $x \ge 0$, donde $\beta_{\text{Ruido}} = 0.1$ y $\beta_{\text{Señal}} = 0.2$. Si el observador fija su criterio en $x_c = 0.3$: (a) Calcule $P(H)$ y $P(FA)$ usando la función de distribución $F(x)$, y (b) Obtenga la expresión analítica de $L(x)$ y su valor en $x_c = 0.3$.
+                        </p>
+                        <button onclick="toggleAns('sol_ej3')" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition">Ver Resolución Paso a Paso</button>
+                        <div id="sol_ej3" class="hidden p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-2 text-xs sm:text-sm">
+                            <div><strong>(a) Cálculo de $P(H)$ y $P(FA)$ mediante $1 - F(x_c)$:</strong><br>
+                                Sabemos por la diapositiva 9 que $1 - F(x\mid\beta) = \frac{e^{-x/\beta}(\beta + x)}{\beta} = e^{-x/\beta}\left(1 + \frac{x}{\beta}\right)$. Evaluando en $x_c = 0.3$:
+                                $$P(H) = 1 - F(0.3\mid\beta_S=0.2) = e^{-0.3/0.2}\left(1 + \frac{0.3}{0.2}\right) = e^{-1.5}(2.5) \approx 0.2231 \times 2.5 = \mathbf{0.5578}$$
+                                $$P(FA) = 1 - F(0.3\mid\beta_R=0.1) = e^{-0.3/0.1}\left(1 + \frac{0.3}{0.1}\right) = e^{-3.0}(4.0) \approx 0.0498 \times 4.0 = \mathbf{0.1991}$$
+                            </div>
+                            <div><strong>(b) Razón de Verosimilitud $L(x)$ (Diap. 13):</strong>
+                                $$L(x) = \frac{\frac{x e^{-x/0.2}}{0.2^2}}{\frac{x e^{-x/0.1}}{0.1^2}} = \left(\frac{0.1}{0.2}\right)^2 e^{x\left(\frac{1}{0.1} - \frac{1}{0.2}\right)} = 0.25 \cdot e^{5x}$$
+                                Evaluando en el umbral $x_c = 0.3$: $\quad L(0.3) = 0.25 \cdot e^{5(0.3)} = 0.25 \cdot e^{1.5} = 0.25 \times 4.4817 = \mathbf{1.1204}$.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-6 px-4 text-center text-xs border-t border-slate-800 mt-12">
+        <p>Guía Interactiva de Estudio — Teoría de Detección de Señales (TDS I & II) • Curso 2026/2027</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA MATEMÁTICA Y GRÁFICA EN JAVASCRIPT -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. FUNCIONES ESTADÍSTICAS DE DISTRIBUCIÓN NORMAL (CDF y Probit / Inversa)
+        function normalPDF(x, mu, sigma) {
+            const z = (x - mu) / sigma;
+            return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+        }
+
+        // Función de distribución acumulada Normal Estándar Phi(z) (Aproximación Abramowitz & Stegun)
+        function stdNormalCDF(z) {
+            if (z < -8) return 0;
+            if (z > 8) return 1;
+            const sign = z < 0 ? -1 : 1;
+            const x = Math.abs(z) / Math.sqrt(2);
+            const t = 1 / (1 + 0.3275911 * x);
+            const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+            const erf = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+            return 0.5 * (1 + sign * erf);
+        }
+
+        // Inversa de la Normal Estándar Phi^-1(p) (Aproximación Acklam de alta precisión)
+        function stdNormalInv(p) {
+            if (p <= 0.00001) return -4.26;
+            if (p >= 0.99999) return 4.26;
+            const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+            const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+            const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+            const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+            const plow = 0.02425, phigh = 1 - plow;
+            let q, r;
+            if (p < plow) {
+                q = Math.sqrt(-2 * Math.log(p));
+                return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+            }
+            if (phigh < p) {
+                q = Math.sqrt(-2 * Math.log(1 - p));
+                return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+            }
+            q = p - 0.5;
+            r = q * q;
+            return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5])*q / (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1);
+        }
+
+        // 2. CALCULADORA DE MATRIZ DE CONFUSIÓN (PASO 1)
+        function cargarEjemploMatriz(num) {
+            if (num === 1) {
+                document.getElementById('in_nH').value = 52;
+                document.getElementById('in_nM').value = 148;
+                document.getElementById('in_nFA').value = 34;
+                document.getElementById('in_nCR').value = 166;
+            } else {
+                document.getElementById('in_nH').value = 18;
+                document.getElementById('in_nM').value = 182;
+                document.getElementById('in_nFA').value = 4;
+                document.getElementById('in_nCR').value = 196;
+            }
+            actualizarMatriz();
+        }
+
+        function actualizarMatriz() {
+            const nH = Math.max(0, parseInt(document.getElementById('in_nH').value) || 0);
+            const nM = Math.max(0, parseInt(document.getElementById('in_nM').value) || 0);
+            const nFA = Math.max(0, parseInt(document.getElementById('in_nFA').value) || 0);
+            const nCR = Math.max(0, parseInt(document.getElementById('in_nCR').value) || 0);
+
+            const nS = Math.max(1, nH + nM);
+            const nR = Math.max(1, nFA + nCR);
+            const N = nS + nR;
+
+            // Corrección de borde para evitar infinitos si nH=0 o nH=nS
+            let PH = nH / nS;
+            let PFA = nFA / nR;
+            const PH_adj = Math.min(Math.max(PH, 0.5 / nS), 1 - 0.5 / nS);
+            const PFA_adj = Math.min(Math.max(PFA, 0.5 / nR), 1 - 0.5 / nR);
+
+            document.getElementById('out_nS').textContent = nS;
+            document.getElementById('out_nR').textContent = nR;
+            document.getElementById('out_nSi').textContent = `n_Sí = ${nH + nFA}`;
+            document.getElementById('out_nNo').textContent = `n_No = ${nM + nCR}`;
+            document.getElementById('out_N').textContent = `N = ${N}`;
+
+            document.getElementById('out_PH').textContent = `PH = ${PH.toFixed(3)}`;
+            document.getElementById('out_PM').textContent = `PM = ${(1 - PH).toFixed(3)}`;
+            document.getElementById('out_PFA').textContent = `PFA = ${PFA.toFixed(3)}`;
+            document.getElementById('out_PCR').textContent = `PCR = ${(1 - PFA).toFixed(3)}`;
+
+            const zH = stdNormalInv(1 - PH_adj);
+            const zFA = stdNormalInv(1 - PFA_adj);
+            const dPrime = zFA - zH;
+            const c = 0.5 * (zH + zFA);
+            const lnBeta = 0.5 * (zFA * zFA - zH * zH);
+            const beta = Math.exp(lnBeta);
+
+            document.getElementById('mat_zs').textContent = `${zFA.toFixed(3)} / ${zH.toFixed(3)}`;
+            document.getElementById('mat_d').textContent = dPrime.toFixed(3);
+            document.getElementById('mat_c').textContent = c.toFixed(3);
+            document.getElementById('mat_b').textContent = `${beta.toFixed(3)} / ${lnBeta.toFixed(3)}`;
+        }
+
+        // 3. SIMULADOR GRÁFICO DUAL SINCRONIZADO (DISTRIBUCIONES + ROC / z-ROC)
+        let rightChartMode = 'roc'; // 'roc' o 'zroc'
+
+        function setRightChartMode(mode) {
+            rightChartMode = mode;
+            const btnRoc = document.getElementById('btn_mode_roc');
+            const btnZroc = document.getElementById('btn_mode_zroc');
+            const title = document.getElementById('right_chart_title');
+            const sub = document.getElementById('roc_subtitle');
+            const leg = document.getElementById('right_chart_legend');
+
+            if (mode === 'roc') {
+                btnRoc.className = "py-1.5 px-2 text-xs font-bold rounded-md bg-indigo-600 text-white shadow-xs transition";
+                btnZroc.className = "py-1.5 px-2 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition";
+                title.innerHTML = 'B. Espacio ROC: P(Sí | Señal) vs P(Sí | Ruido)';
+                sub.textContent = 'Ejes: PFA (X) vs PH (Y)';
+                leg.innerHTML = `
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Punto actual (PFA, PH)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-indigo-600 inline-block"></span> Curva teórica ROC</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-b border-dashed border-slate-400 inline-block"></span> Azar (δ = 0)</span>
+                `;
+            } else {
+                btnZroc.className = "py-1.5 px-2 text-xs font-bold rounded-md bg-indigo-600 text-white shadow-xs transition";
+                btnRoc.className = "py-1.5 px-2 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition";
+                title.innerHTML = 'B. Espacio Transformado z-ROC: zH vs zFA';
+                sub.textContent = 'Ejes: zFA (X) vs zH (Y)';
+                leg.innerHTML = `
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Punto actual (zFA, zH)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-indigo-600 inline-block"></span> Recta z-ROC (pendiente σR/σS)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-b border-dashed border-slate-400 inline-block"></span> Azar (zH = zFA)</span>
+                `;
+            }
+            updateSimulator();
+        }
+
+        function setSimPreset(preset) {
+            if (preset === 'ej1') {
+                document.getElementById('slider_muS').value = 0.311;
+                document.getElementById('slider_sigS').value = 1.0;
+                document.getElementById('slider_xc').value = 0.954;
+            } else if (preset === 'ej2') {
+                document.getElementById('slider_muS').value = 0.713;
+                document.getElementById('slider_sigS').value = 1.0;
+                document.getElementById('slider_xc').value = 2.054;
+            } else if (preset === 'hetero') {
+                document.getElementById('slider_muS').value = 1.50;
+                document.getElementById('slider_sigS').value = 1.50;
+                document.getElementById('slider_xc').value = 0.85;
+            }
+            updateSimulator();
+        }
+
+        function updateSimulator() {
+            const xc = parseFloat(document.getElementById('slider_xc').value);
+            const muR = 0.0;
+            const sigR = 1.0;
+            const muS = parseFloat(document.getElementById('slider_muS').value);
+            const sigS = parseFloat(document.getElementById('slider_sigS').value);
+
+            document.getElementById('val_xc').textContent = xc.toFixed(2);
+            document.getElementById('val_muS').textContent = muS.toFixed(2);
+            document.getElementById('val_sigS').textContent = sigS.toFixed(2);
+
+            const isHomo = Math.abs(sigS - sigR) < 0.01;
+            const labelTipo = document.getElementById('label_modelo_tipo');
+            if (isHomo) {
+                labelTipo.innerHTML = '<span class="text-emerald-600 font-bold">● Homocedástico (σR = σS = 1)</span>';
+            } else {
+                labelTipo.innerHTML = `<span class="text-rose-600 font-bold">● Heterocedástico (σR/σS = ${(sigR/sigS).toFixed(2)})</span>`;
+            }
+
+            // Cálculos matemáticos exactos
+            const zFA = (xc - muR) / sigR;
+            const zH = (xc - muS) / sigS;
+            const PFA = 1 - stdNormalCDF(zFA);
+            const PH = 1 - stdNormalCDF(zH);
+
+            const delta = (muS - muR) / sigR; // delta respecto a sigma_Ruido
+            const d_est = zFA - zH;
+            const c = 0.5 * (zH + zFA);
+            const fS_xc = normalPDF(xc, muS, sigS);
+            const fR_xc = normalPDF(xc, muR, sigR);
+            const beta = fS_xc / Math.max(fR_xc, 1e-12);
+            const lnBeta = Math.log(beta);
+
+            // Área bajo la curva ROC (AUC = Phi( (muS - muR) / sqrt(sigR^2 + sigS^2) ))
+            const auc = stdNormalCDF((muS - muR) / Math.sqrt(sigR * sigR + sigS * sigS));
+            document.getElementById('auc_badge').textContent = `AUC = ${auc.toFixed(3)}`;
+
+            // Actualizar panel numérico inferior
+            document.getElementById('sim_fa').textContent = `${PFA.toFixed(3)} / ${zFA.toFixed(2)}`;
+            document.getElementById('sim_h').textContent = `${PH.toFixed(3)} / ${zH.toFixed(2)}`;
+            document.getElementById('sim_delta').textContent = isHomo ? d_est.toFixed(3) : `δ=${delta.toFixed(2)}`;
+            document.getElementById('sim_c').textContent = c.toFixed(3);
+            document.getElementById('sim_beta').textContent = `${beta > 99 ? '>99' : beta.toFixed(2)} / ${lnBeta.toFixed(2)}`;
+
+            const slope = sigR / sigS;
+            const intercept = -slope * delta;
+            const signStr = intercept >= 0 ? `+ ${intercept.toFixed(2)}` : `- ${Math.abs(intercept).toFixed(2)}`;
+            document.getElementById('sim_zroc_eq').textContent = `zH = ${slope.toFixed(2)}·zFA ${signStr}`;
+
+            // Dibujar ambos Canvas
+            drawDistributionsCanvas(muR, sigR, muS, sigS, xc);
+            if (rightChartMode === 'roc') {
+                drawROCCanvas(muR, sigR, muS, sigS, PFA, PH);
+            } else {
+                drawZROCCanvas(muR, sigR, muS, sigS, zFA, zH);
+            }
+        }
+
+        // Configurar DPI nítido para Canvas responsivo
+        function setupCanvas(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        // DIBUJO CANVAS IZQUIERDO: DISTRIBUCIONES NORMALES Y ÁREAS
+        function drawDistributionsCanvas(muR, sigR, muS, sigS, xc) {
+            const canvas = document.getElementById('canvasDist');
+            const { ctx, w, h } = setupCanvas(canvas);
+            ctx.clearRect(0, 0, w, h);
+
+            const pad = { top: 28, right: 20, bottom: 32, left: 25 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            const xMin = -3.5, xMax = 6.5;
+            const maxPeak = Math.max(normalPDF(muR, muR, sigR), normalPDF(muS, muS, sigS));
+            const yMax = Math.max(0.48, maxPeak * 1.18);
+
+            const toPxX = x => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+            const toPxY = y => pad.top + plotH - (y / yMax) * plotH;
+
+            // Cuadrícula suave
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let gx = -3; gx <= 6; gx++) {
+                const px = toPxX(gx);
+                ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + plotH); ctx.stroke();
+                ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+                ctx.fillText(gx.toString(), px, pad.top + plotH + 14);
+            }
+
+            // 1. Sombreado Área P_H (Señal a la derecha de xc) - Azul
+            ctx.beginPath();
+            ctx.moveTo(toPxX(Math.max(xc, xMin)), toPxY(0));
+            for (let x = Math.max(xc, xMin); x <= xMax; x += 0.04) {
+                ctx.lineTo(toPxX(x), toPxY(normalPDF(x, muS, sigS)));
+            }
+            ctx.lineTo(toPxX(xMax), toPxY(0));
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
+            ctx.fill();
+
+            // 2. Sombreado Área P_FA (Ruido a la derecha de xc) - Ámbar/Naranja
+            ctx.beginPath();
+            ctx.moveTo(toPxX(Math.max(xc, xMin)), toPxY(0));
+            for (let x = Math.max(xc, xMin); x <= xMax; x += 0.04) {
+                ctx.lineTo(toPxX(x), toPxY(normalPDF(x, muR, sigR)));
+            }
+            ctx.lineTo(toPxX(xMax), toPxY(0));
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.38)';
+            ctx.fill();
+
+            // 3. Curva f(x | Ruido) - Negro/Ámbar oscuro grueso (como en la PPT)
+            ctx.beginPath();
+            for (let x = xMin; x <= xMax; x += 0.03) {
+                const px = toPxX(x), py = toPxY(normalPDF(x, muR, sigR));
+                x === xMin ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+
+            // 4. Curva f(x | Señal) - Azul
+            ctx.beginPath();
+            for (let x = xMin; x <= xMax; x += 0.03) {
+                const px = toPxX(x), py = toPxY(normalPDF(x, muS, sigS));
+                x === xMin ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Líneas punteadas de las medias muR y muS
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(toPxX(muR), toPxY(0)); ctx.lineTo(toPxX(muR), toPxY(normalPDF(muR, muR, sigR))); ctx.stroke();
+            ctx.strokeStyle = '#3b82f6';
+            ctx.beginPath(); ctx.moveTo(toPxX(muS), toPxY(0)); ctx.lineTo(toPxX(muS), toPxY(normalPDF(muS, muS, sigS))); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Etiquetas f(x|Ruido) y f(x|Señal)
+            ctx.font = 'bold 11px Inter';
+            ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
+            ctx.fillText('f(x|Ruido)', toPxX(muR), toPxY(normalPDF(muR, muR, sigR)) - 8);
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillText('f(x|Señal)', toPxX(muS), toPxY(normalPDF(muS, muS, sigS)) - 8);
+
+            // 5. Línea Vertical del Criterio xc - Roja (como en PPT Diap. 3)
+            const pxXc = toPxX(xc);
+            ctx.beginPath();
+            ctx.moveTo(pxXc, pad.top + 5);
+            ctx.lineTo(pxXc, pad.top + plotH);
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Etiqueta xc
+            ctx.fillStyle = '#e11d48';
+            ctx.font = 'bold 12px JetBrains Mono';
+            ctx.fillText(`xc=${xc.toFixed(2)}`, pxXc, pad.top + plotH + 26);
+
+            // Eje base X
+            ctx.beginPath();
+            ctx.moveTo(pad.left, pad.top + plotH);
+            ctx.lineTo(pad.left + plotW, pad.top + plotH);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        // DIBUJO CANVAS DERECHO (MODO 1): CURVA ROC
+        function drawROCCanvas(muR, sigR, muS, sigS, curPFA, curPH) {
+            const canvas = document.getElementById('canvasROC');
+            const { ctx, w, h } = setupCanvas(canvas);
+            ctx.clearRect(0, 0, w, h);
+
+            // Hacer el área del gráfico cuadrada y centrada para respetar geometría ROC
+            const pad = { top: 20, bottom: 38, left: 45, right: 25 };
+            const availW = w - pad.left - pad.right;
+            const availH = h - pad.top - pad.bottom;
+            const size = Math.min(availW, availH);
+            const offsetX = pad.left + (availW - size) / 2;
+            const offsetY = pad.top + (availH - size) / 2;
+
+            const toPxX = p => offsetX + p * size;
+            const toPxY = p => offsetY + size - p * size;
+
+            // Fondo y cuadrícula 0.0 a 1.0
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(offsetX, offsetY, size, size);
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.font = '10px JetBrains Mono';
+            ctx.fillStyle = '#64748b';
+
+            for (let i = 0; i <= 5; i++) {
+                const val = i * 0.2;
+                const x = toPxX(val), y = toPxY(val);
+                ctx.beginPath(); ctx.moveTo(x, offsetY); ctx.lineTo(x, offsetY + size); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(offsetX, y); ctx.lineTo(offsetX + size, y); ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillText(val.toFixed(1), x, offsetY + size + 14);
+                ctx.textAlign = 'right';
+                ctx.fillText(val.toFixed(1), offsetX - 6, y + 3);
+            }
+
+            // Etiquetas de Ejes
+            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('P(Sí | Ruido) = PFA', offsetX + size / 2, offsetY + size + 30);
+            ctx.save();
+            ctx.translate(offsetX - 32, offsetY + size / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('P(Sí | Señal) = PH', 0, 0);
+            ctx.restore();
+
+            // Diagonal principal (Azar: PH = PFA)
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(toPxX(0), toPxY(0)); ctx.lineTo(toPxX(1), toPxY(1)); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Área bajo la curva ROC (sombreado suave)
+            ctx.beginPath();
+            ctx.moveTo(toPxX(0), toPxY(0));
+            for (let z = 4.2; z >= -4.2; z -= 0.05) {
+                const xVal = muR + z * sigR;
+                const pfa = 1 - stdNormalCDF((xVal - muR) / sigR);
+                const ph = 1 - stdNormalCDF((xVal - muS) / sigS);
+                ctx.lineTo(toPxX(pfa), toPxY(ph));
+            }
+            ctx.lineTo(toPxX(1), toPxY(1));
+            ctx.lineTo(toPxX(1), toPxY(0));
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(79, 70, 229, 0.10)';
+            ctx.fill();
+
+            // Curva ROC teórica
+            ctx.beginPath();
+            let first = true;
+            for (let z = 4.2; z >= -4.2; z -= 0.04) {
+                const xVal = muR + z * sigR;
+                const pfa = 1 - stdNormalCDF((xVal - muR) / sigR);
+                const ph = 1 - stdNormalCDF((xVal - muS) / sigS);
+                if (first) { ctx.moveTo(toPxX(pfa), toPxY(ph)); first = false; }
+                else { ctx.lineTo(toPxX(pfa), toPxY(ph)); }
+            }
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Marco exterior del cuadrado ROC
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+            ctx.strokeRect(offsetX, offsetY, size, size);
+
+            // Líneas guía del punto actual (PFA, PH)
+            const ptX = toPxX(curPFA), ptY = toPxY(curPH);
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(ptX, offsetY + size); ctx.lineTo(ptX, ptY); ctx.lineTo(offsetX, ptY); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Punto actual sobre la curva ROC
+            ctx.beginPath();
+            ctx.arc(ptX, ptY, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Etiqueta flotante del punto
+            ctx.fillStyle = '#be123c';
+            ctx.font = 'bold 11px JetBrains Mono';
+            ctx.textAlign = curPFA > 0.65 ? 'right' : 'left';
+            const labelOffsetX = curPFA > 0.65 ? -10 : 10;
+            ctx.fillText(`(${curPFA.toFixed(2)}, ${curPH.toFixed(2)})`, ptX + labelOffsetX, ptY - 8);
+        }
+
+        // DIBUJO CANVAS DERECHO (MODO 2): RECTA TRANSFORMADA z-ROC (Diap. 8 TDS II)
+        function drawZROCCanvas(muR, sigR, muS, sigS, curZFA, curZH) {
+            const canvas = document.getElementById('canvasROC');
+            const { ctx, w, h } = setupCanvas(canvas);
+            ctx.clearRect(0, 0, w, h);
+
+            const pad = { top: 20, bottom: 35, left: 42, right: 25 };
+            const availW = w - pad.left - pad.right;
+            const availH = h - pad.top - pad.bottom;
+            const size = Math.min(availW, availH);
+            const offsetX = pad.left + (availW - size) / 2;
+            const offsetY = pad.top + (availH - size) / 2;
+
+            const zMin = -2.5, zMax = 2.5;
+            const toPxX = z => offsetX + ((z - zMin) / (zMax - zMin)) * size;
+            const toPxY = z => offsetY + size - ((z - zMin) / (zMax - zMin)) * size;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(offsetX, offsetY, size, size);
+
+            // Cuadrícula de -2 a +2
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+            ctx.font = '10px JetBrains Mono'; ctx.fillStyle = '#64748b';
+            for (let z = -2; z <= 2; z++) {
+                const px = toPxX(z), py = toPxY(z);
+                ctx.beginPath(); ctx.moveTo(px, offsetY); ctx.lineTo(px, offsetY + size); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(offsetX, py); ctx.lineTo(offsetX + size, py); ctx.stroke();
+                if (z !== 0) {
+                    ctx.textAlign = 'center'; ctx.fillText(z.toString(), px, toPxY(0) + 13);
+                    ctx.textAlign = 'right'; ctx.fillText(z.toString(), toPxX(0) - 5, py + 3);
+                }
+            }
+
+            // Ejes cartesianos centrales (z=0)
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(offsetX, toPxY(0)); ctx.lineTo(offsetX + size, toPxY(0)); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(toPxX(0), offsetY); ctx.lineTo(toPxX(0), offsetY + size); ctx.stroke();
+
+            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px Inter';
+            ctx.fillText('zFA', offsetX + size - 12, toPxY(0) - 6);
+            ctx.fillText('zH', toPxX(0) + 12, offsetY + 12);
+
+            // Diagonal azar (zH = zFA)
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.moveTo(toPxX(zMin), toPxY(zMin)); ctx.lineTo(toPxX(zMax), toPxY(zMax)); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Recta z-ROC: zH = (sigR/sigS)*zFA - (muS - muR)/sigS
+            const slope = sigR / sigS;
+            const intercept = -(muS - muR) / sigS;
+            ctx.save();
+            ctx.beginPath(); ctx.rect(offsetX, offsetY, size, size); ctx.clip();
+
+            ctx.beginPath();
+            const yStart = slope * zMin + intercept;
+            const yEnd = slope * zMax + intercept;
+            ctx.moveTo(toPxX(zMin), toPxY(yStart));
+            ctx.lineTo(toPxX(zMax), toPxY(yEnd));
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Punto actual (zFA, zH)
+            const ptX = toPxX(curZFA), ptY = toPxY(curZH);
+            ctx.beginPath();
+            ctx.arc(ptX, ptY, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+            ctx.fillStyle = '#be123c'; ctx.font = 'bold 11px JetBrains Mono'; ctx.textAlign = 'left';
+            ctx.fillText(`(${curZFA.toFixed(2)}, ${curZH.toFixed(2)})`, ptX + 9, ptY - 7);
+            ctx.restore();
+
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+            ctx.strokeRect(offsetX, offsetY, size, size);
+        }
+
+        // Toggle respuestas de examen
+        function toggleAns(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+            actualizarMatriz();
+            updateSimulator();
+        });
+
+        window.addEventListener('resize', () => {
+            updateSimulator();
+        });
+    </script>
+</body>
+</html>

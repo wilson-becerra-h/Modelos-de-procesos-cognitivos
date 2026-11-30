@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TDS y ROC · guía paso a paso</title>
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#5b6275;--bd:#dfe3ee;--noise:#d9480f;--sig:#1971c2;--cri:#2b8a3e;--acc:#7048e8;--fa:rgba(217,72,15,.35);--h:rgba(25,113,194,.30);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151d;--card:#1b2030;--tx:#e8ebf4;--mu:#9aa3bb;--bd:#2c3348;--noise:#ff8a4c;--sig:#5aa9f5;--cri:#69db7c;--acc:#b197fc;--fa:rgba(255,138,76,.38);--h:rgba(90,169,245,.32)}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:14px}
+h1{font-size:1.6rem;margin:.3em 0}h2{font-size:1.15rem;margin:0 0 8px;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:14px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.g2{grid-template-columns:1fr}}
+.n{color:var(--noise);font-weight:600}.s{color:var(--sig);font-weight:600}.c{color:var(--cri);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:center}
+th{background:var(--bg)}.l{text-align:left}.w{overflow-x:auto;max-width:100%}
+svg.p{width:100%;height:auto;display:block}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin:8px 0}
+.ctl output{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;margin:2px}
+.val{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin:8px 0}
+.val div{border:1px solid var(--bd);border-radius:6px;padding:4px 8px;font-size:.85rem}.val b{display:block;font-size:1.05rem}
+.box{border-left:4px solid var(--acc);padding:4px 10px;background:var(--bg);margin:8px 0;border-radius:4px}
+.ax{stroke:var(--mu);stroke-width:1}.tk{fill:var(--mu);font-size:10px}
+details{border:1px solid var(--bd);border-radius:6px;padding:6px 10px;margin:6px 0}summary{cursor:pointer;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;justify-content:center}
+.flow div{border:2px solid var(--acc);border-radius:8px;padding:6px 10px;text-align:center;font-size:.85rem;min-width:120px}
+.flow span{align-self:center;font-size:1.4rem;color:var(--acc)}
+input[type=number]{width:5.5em;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:4px;padding:3px}
+mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+</style></head><body><main>
+<h1>Teoría de Detección de Señales y ROC · paso a paso</h1>
+<p style="color:var(--mu);margin:0">Convención de las diapositivas: $z=(x_C-\mu)/\sigma$ (cola derecha), así $c>0$ = criterio conservador. Stanislaw &amp; Todorov usan $z=\Phi^{-1}(\text{tasa})$ y $c=-(z_H+z_{FA})/2$: mismo resultado en valor absoluto, signo opuesto en la fórmula.</p>
+
+<div class="card"><h2>Paso 1 · Tarea Sí/No y matriz de confusión</h2>
+<div class="w"><table><tr><th></th><th>SÍ</th><th>NO</th><th>Total</th></tr>
+<tr><th>Señal</th><td style="background:var(--h)">Acierto $H$</td><td>Omisión $M$</td><td>$n_S$</td></tr>
+<tr><th>Ruido</th><td style="background:var(--fa)">Falsa alarma $FA$</td><td>Rechazo correcto $CR$</td><td>$n_R$</td></tr></table></div>
+$$PH=\frac{n_H}{n_S}=P(\text{Sí}\mid S),\qquad PFA=\frac{n_{FA}}{n_R}=P(\text{Sí}\mid R),\qquad P(S)=\frac{n_S}{N}$$
+<div class="box">Las filas suman 1, así que todo el desempeño se resume en <b>2 números</b> $(PFA,PH)$ = un punto del espacio ROC. Estadísticamente: $n_H\sim Bin(n_S,\pi_H)$ y $n_{FA}\sim Bin(n_R,\pi_{FA})$, independientes.</div></div>
+
+<div class="card"><h2>Paso 2 · El modelo: dos distribuciones y un criterio</h2>
+<p style="margin:0">Cada ensayo produce una evidencia $x$. $f(x\mid R)$ y $f(x\mid S)$ son sus densidades. Se responde SÍ si $x\ge x_C$ (o $L(x)\ge$ criterio). Por tanto, las probabilidades son <b>áreas</b>:</p>
+$$\pi_{FA}=\int_{x_C}^{\infty}\! f(x\mid R)\,dx=1-F(x_C\mid R),\qquad \pi_{H}=\int_{x_C}^{\infty}\! f(x\mid S)\,dx=1-F(x_C\mid S)$$
+<p style="margin:0">Modelo normal homocedástico: $f(x\mid R)\sim N(\mu_R,\sigma)$, $f(x\mid S)\sim N(\mu_S,\sigma)$, con sensibilidad $\delta=\dfrac{\mu_S-\mu_R}{\sigma}$.</p></div>
+
+<div class="card"><h2>Paso 3 · Del dato a d′, c y β (con la figura clásica)</h2>
+<p style="margin:0 0 6px">Inicia como la Figura 1 de tu imagen ($\delta=2$, $x_C=0.5$). Mueve los controles y mira cómo se relaciona todo.</p>
+<div class="ctl"><label>$\delta$ (separación)</label><input id="d" type="range" min="0" max="4" step="0.05" value="2"><output id="dO"></output>
+<label>$x_C$ (criterio)</label><input id="xc" type="range" min="-3" max="6" step="0.05" value="0.5"><output id="xO"></output>
+<label>$\sigma_S/\sigma_R$</label><input id="sg" type="range" min="0.5" max="2" step="0.05" value="1"><output id="sO"></output></div>
+<button id="ex1">Ejemplo I</button><button id="ex2">Ejemplo II</button><button id="rs">Figura 1</button>
+<svg class="p" id="dist" viewBox="0 0 640 300"></svg>
+<div class="val" id="vals"></div>
+<p style="margin:4px 0"><b>Derivación</b> (homocedástico):</p>
+$$z_{FA}=\frac{x_C-\mu_R}{\sigma},\quad z_H=\frac{x_C-\mu_S}{\sigma}\;\Rightarrow\; z_{FA}=\Phi^{-1}(1-PFA),\; z_H=\Phi^{-1}(1-PH)$$
+$$d'=\hat\delta=z_{FA}-z_H\qquad c=\frac{x_C-\frac{\mu_R+\mu_S}{2}}{\sigma}=\frac{z_H+z_{FA}}{2}$$
+$$\beta=\frac{f(x_C\mid S)}{f(x_C\mid R)}=e^{\frac{(x_C-\mu_R)^2-(x_C-\mu_S)^2}{2\sigma^2}}=e^{\frac{z_{FA}^2-z_H^2}{2}},\qquad \ln\beta=\frac{z_{FA}^2-z_H^2}{2}=\boxed{d'\cdot c}$$
+<div class="box"><b>Lectura:</b> $d'$ = distancia entre picos (sensibilidad). $c$ = distancia del criterio al punto neutro $\frac{\mu_R+\mu_S}{2}$ (donde se cruzan las curvas, $\beta=1$). $\beta$ = cociente de alturas en $x_C$ (líneas discontinuas). $c<0$, $\beta<1$ ⇒ liberal; $c>0$, $\beta>1$ ⇒ conservador. En la figura: $z_{FA}=0.5,\ z_H=-1.5\Rightarrow d'=2,\ c=-0.5,\ \beta=e^{-1}=0.37$.</div></div>
+
+<div class="card"><h2>Paso 4 · Curva ROC y espacio z</h2>
+<p style="margin:0">Variando $x_C$ se obtienen todos los puntos $(1-F(x_C\mid R),\,1-F(x_C\mid S))$. Criterio ⇒ <i>posición del punto</i>; sensibilidad ⇒ <i>qué curva</i>.</p>
+<div class="g2"><div><b>ROC</b> (PH vs PFA)<svg class="p" id="roc" viewBox="0 0 300 260"></svg></div>
+<div><b>ROC en z</b> ($z_H$ vs $z_{FA}$)<svg class="p" id="zroc" viewBox="0 0 300 260"></svg></div></div>
+<p style="margin:4px 0">Como $x_C=\sigma z_{FA}+\mu_R$, sustituyendo en $z_H$:</p>
+$$\text{Homo: } z_H=z_{FA}-\delta\ (\text{pendiente }1)\qquad \text{Hetero: } z_H=\frac{\sigma_R}{\sigma_S}\,z_{FA}-\frac{\mu_S-\mu_R}{\sigma_S}$$
+$$AUC=\Phi\!\left(\frac{\delta}{\sqrt{1+(\sigma_S/\sigma_R)^2}}\right)\ \xrightarrow{\ \sigma_S=\sigma_R\ }\ A_{d'}=\Phi\!\left(\frac{d'}{\sqrt2}\right)=P(\text{acertar en 2AFC})$$
+<div class="box">Prueba $\sigma_S/\sigma_R\neq1$ en el simulador: la recta en z se inclina, $d'=z_{FA}-z_H$ <b>cambia con $x_C$</b> y deja de ser medida pura de sensibilidad. Por eso se comprueban normalidad y homocedasticidad con la ROC en z (pendiente = $\sigma_R/\sigma_S$).</div></div>
+
+<div class="card"><h2>Paso 5 · Modelo general (sin normalidad)</h2>
+$$L(x)=\frac{f(x\mid S)}{f(x\mid R)},\qquad \text{SÍ}\iff L(x)\ge\text{Criterio}\ (\text{equiv. }\ln L(x)\ge\ln\text{Crit.})$$
+<p style="margin:0">Ejemplo de las diapositivas (Gamma): $f(x\mid\beta)=\dfrac{x\,e^{-x/\beta}}{\beta^2}$, $F(x\mid\beta)=1-\dfrac{e^{-x/\beta}(\beta+x)}{\beta}$, $L(x)=\dfrac{\beta_R^2}{\beta_S^2}e^{x\left(\frac1{\beta_R}-\frac1{\beta_S}\right)}$. Cuando $L$ es monótona, "$x\ge x_C$" y "$L\ge$ criterio" son lo mismo.</p>
+<div class="ctl"><label>$\beta_S$ ($\beta_R=0.1$)</label><input id="bs" type="range" min="0.12" max="0.5" step="0.01" value="0.2"><output id="bsO"></output>
+<label>$x_C$</label><input id="gx" type="range" min="0.05" max="1.5" step="0.01" value="0.4"><output id="gxO"></output></div>
+<div class="g2"><svg class="p" id="gd" viewBox="0 0 300 230"></svg><svg class="p" id="gr" viewBox="0 0 300 230"></svg></div>
+<div class="val" id="gv"></div>
+<div class="box"><b>Criterio óptimo:</b> $P(R_{corr})=P(S)[1-F(x_C\mid S)]+P(R)F(x_C\mid R)$. Derivando e igualando a 0: $-P(S)f(x_C\mid S)+P(R)f(x_C\mid R)=0\Rightarrow L(x_C)=\dfrac{P(R)}{P(S)}$.</div></div>
+
+<div class="card"><h2>Esquema final: cómo se relaciona todo</h2>
+<div class="flow"><div><b>Datos</b><br>$n_H,n_S,n_{FA},n_R$</div><span>→</span><div><b>Tasas</b><br>$PH,\ PFA$<br>(punto ROC)</div><span>→</span><div><b>Puntuaciones z</b><br>$z=\Phi^{-1}(1-P)$</div><span>→</span><div><b>Sensibilidad</b><br>$d'=z_{FA}-z_H$</div><span>+</span><div><b>Criterio</b><br>$c,\ \beta,\ \ln\beta=d'c$</div></div>
+<div class="w" style="margin-top:10px"><table><tr><th>Concepto</th><th>Gráfico</th><th>Matemática</th><th>Estadística</th></tr>
+<tr><td class="l n">PFA</td><td>Área roja</td><td>$\int_{x_C}^\infty f(x\mid R)dx$</td><td>$\hat\pi_{FA}=n_{FA}/n_R$ (binomial)</td></tr>
+<tr><td class="l s">PH</td><td>Área azul</td><td>$\int_{x_C}^\infty f(x\mid S)dx$</td><td>$\hat\pi_H=n_H/n_S$</td></tr>
+<tr><td class="l">$d'$</td><td>Distancia entre picos</td><td>$\delta=(\mu_S-\mu_R)/\sigma$</td><td>Estimador $z_{FA}-z_H$; vale si hay normalidad y $\sigma$ igual</td></tr>
+<tr><td class="l c">$c$</td><td>$x_C$ vs cruce</td><td>$(z_H+z_{FA})/2$</td><td>Independiente de $d'$</td></tr>
+<tr><td class="l c">$\beta$</td><td>Cociente de alturas</td><td>$f(x_C|S)/f(x_C|R)=L(x_C)$</td><td>Umbral de la razón de verosimilitud; $\ln\beta=d'c$</td></tr>
+<tr><td class="l">ROC</td><td>Curva de puntos</td><td>$(1-F(x_C|R),1-F(x_C|S))$</td><td>Una curva por nivel de sensibilidad</td></tr>
+<tr><td class="l">ROC en z</td><td>Recta</td><td>$z_H=\frac{\sigma_R}{\sigma_S}z_{FA}-\frac{\delta\sigma_R}{\sigma_S}$</td><td>Contraste de homocedasticidad: pendiente = 1</td></tr></table></div></div>
+
+<div class="card"><h2>Preguntas teóricas</h2>
+<details><summary>1. ¿Por qué no basta PH (o PH−PFA) para medir sensibilidad?</summary>Porque PH y PFA dependen a la vez de la separación de las distribuciones y de $x_C$. Un criterio liberal sube ambas. SDT las separa en $d'$ (sensibilidad) y $c/\beta$ (criterio).</details>
+<details><summary>2. ¿Qué supuestos requiere $d'$ y cómo se comprueban?</summary>Normalidad y varianzas iguales. Se obtienen varios puntos ROC (tarea de calificación), se pasan a z y se comprueba que son una recta de pendiente $\sigma_R/\sigma_S=1$.</details>
+<details><summary>3. Relación entre $c$, $\beta$ y $d'$. ¿Qué signo implica qué?</summary>$\ln\beta=d'\,c$. Con $d'>0$ ambos tienen el mismo signo. Valores positivos: conservador (más "no"); negativos: liberal. $\beta=1$ y $c=0$: sin sesgo.</details>
+<details><summary>4. ¿Qué cambia la ROC y qué solo mueve el punto?</summary>Cambiar $x_C$ mueve el punto sobre la misma curva. Cambiar la separación, o la forma, cambia la curva. Diagonal ⇒ $d'=0$.</details>
+<details><summary>5. ¿Por qué se usa $\Phi^{-1}(1-P)$?</summary>Porque PH y PFA son áreas de la cola derecha de $x_C$: $P=1-\Phi(z)$, luego $z=\Phi^{-1}(1-P)$. Un PFA pequeño da $z_{FA}$ grande.</details>
+<details><summary>6. ¿Qué $x_C$ maximiza los aciertos totales?</summary>El que cumple $L(x_C)=P(R)/P(S)$. Con $P(S)=P(R)$, $L(x_C)=1$, es decir, el punto donde se cruzan las densidades.</details>
+<details><summary>7. ¿Qué significa el área bajo la ROC?</summary>Probabilidad de identificar la señal cuando se presentan señal y ruido a la vez (2AFC). Va de .5 (azar) a 1.</details>
+<details><summary>8. ¿Qué pasa si PH o PFA valen 0 o 1?</summary>$z=\pm\infty$. Se sustituye 0 por $0.5/n$ y 1 por $(n-0.5)/n$ (o corrección loglineal).</details></div>
+
+<div class="card"><h2>Calculadora (practica con tus datos)</h2>
+<div class="w"><label>n Señal <input id="nS" type="number" value="200"></label> <label>Aciertos <input id="nH" type="number" value="52"></label> <label>n Ruido <input id="nR" type="number" value="200"></label> <label>Falsas alarmas <input id="nFA" type="number" value="34"></label></div>
+<div class="val" id="cv"></div></div>
+
+<div class="card"><h2>Ejercicios resueltos (como en las diapositivas)</h2>
+<details><summary>A · Ejemplo I: 52/200 aciertos, 34/200 FA</summary>$PH=.26,\ PFA=.17$; $z_H=\Phi^{-1}(.74)=0.643$, $z_{FA}=\Phi^{-1}(.83)=0.954$. $d'=0.311$; $\beta=e^{(0.954^2-0.643^2)/2}=1.282$; $\ln\beta=0.248$; $c=0.798$. Recta: $z_H=z_{FA}-0.311$. Sensibilidad baja y criterio conservador.</details>
+<details><summary>B · Ejemplo II: 18/200 aciertos, 4/200 FA</summary>$PH=.09,\ PFA=.02$; $z_H=1.341$, $z_{FA}=2.054$. $d'=0.713$; $c=1.697$; $\ln\beta=1.21$, $\beta\approx3.35$. Más sensible que el I y mucho más conservador. Comprueba $\ln\beta=d'c=0.713\cdot1.697=1.21$.</details>
+<details><summary>C · Hetero: $\sigma_R=1$, $\sigma_S=2$, $\mu_S=2$, $x_C=1$</summary>$z_{FA}=1\Rightarrow PFA=.159$; $z_H=(1-2)/2=-0.5\Rightarrow PH=.691$. Recta: $z_H=0.5z_{FA}-1$ (pendiente $0.5\ne1$). Con $d'=z_{FA}-z_H=1.5$ frente a $\delta=1$ medido con $\sigma_R$: $d'$ no es constante.</details>
+<details><summary>D · Gamma: $\beta_R=0.1,\ \beta_S=0.2,\ x_C=0.4$</summary>$PFA=1-F(0.4\mid R)=e^{-4}(0.1+0.4)/0.1=5e^{-4}=.092$; $PH=e^{-2}(0.2+0.4)/0.2=3e^{-2}=.406$; $L(0.4)=\frac{0.01}{0.04}e^{0.4(10-5)}=0.25e^{2}=1.85$.</details></div>
+
+<div class="card"><h2>Ejercicios propuestos</h2>
+<ol style="margin:0;padding-left:20px">
+<li>Señal 150 ensayos con 120 aciertos; ruido 150 con 30 FA. Calcula $z_H,z_{FA},d',\beta,\ln\beta,c$ e interpreta. (Pista: sale sin sesgo.)</li>
+<li>Con 100 ensayos por tipo, el sujeto A tiene $PH=.84,PFA=.16$ y el B $PH=.98,PFA=.50$. ¿Cuál es más sensible? ¿Cuál más liberal?</li>
+<li>Escribe la recta en z para $\mu_R=0,\ \mu_S=1.5,\ \sigma_R=1,\ \sigma_S=1.5$ y obtén $PH$ y $PFA$ si $x_C=1$.</li>
+<li>Con $\beta_R=0.1,\ \beta_S=0.4$ y $x_C=0.5$: calcula $PH$, $PFA$ y $L(x_C)$ en el modelo Gamma.</li>
+<li>Si $P(S)=0.8$, ¿qué valor de $L(x_C)$ maximiza los aciertos? ¿El criterio óptimo es más liberal o conservador que con $P(S)=0.5$?</li>
+<li>Con $PH=1$ y $PFA=.10$ (n=50 señal, n=50 ruido): aplica la corrección y calcula $d'$.</li>
+<li>Traza a mano la ROC para dos sensibilidades distintas y marca en cada una un punto liberal y uno conservador.</li></ol>
+<p style="margin:6px 0 0;color:var(--mu)">Usa la calculadora para comprobar los ejercicios 1, 2 y 6.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const Phi=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const q=p=>{let a=-8,b=8;for(let i=0;i<60;i++){const m=(a+b)/2;Phi(m)<p?a=m:b=m}return (a+b)/2};
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*2.5066283);
+function mk(W,H,x0,x1,y0,y1,l=34,b=22,t=8,r=10){return{X:x=>l+(x-x0)/(x1-x0)*(W-l-r),Y:y=>H-b-(y-y0)/(y1-y0)*(H-b-t),W,H,l,b,t,r}}
+function axes(m,xt,yt,xl,yl){let s=`<line class="ax" x1="${m.l}" y1="${m.H-m.b}" x2="${m.W-m.r}" y2="${m.H-m.b}"/><line class="ax" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${m.H-m.b}"/>`;
+xt.forEach(v=>s+=`<text class="tk" x="${m.X(v)}" y="${m.H-m.b+12}" text-anchor="middle">${v}</text>`);
+yt.forEach(v=>s+=`<text class="tk" x="${m.l-4}" y="${m.Y(v)+3}" text-anchor="end">${v}</text>`);
+return s+`<text class="tk" x="${(m.l+m.W-m.r)/2}" y="${m.H-2}" text-anchor="middle">${xl}</text><text class="tk" x="6" y="${m.t+8}">${yl}</text>`}
+function curve(m,f,a,b,n=200){let d="";for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;d+=(i?"L":"M")+m.X(x).toFixed(1)+","+m.Y(f(x)).toFixed(1)}return d}
+function area(m,f,a,b,n=120){let d=`M${m.X(a)},${m.Y(0)}`;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;d+=`L${m.X(x).toFixed(1)},${m.Y(f(x)).toFixed(1)}`}return d+`L${m.X(b)},${m.Y(0)}Z`}
+const fx=(v,k=3)=>(Math.abs(v)>=1e3?v.toExponential(1):v.toFixed(k)).replace(".",",");
+const chip=(a,b,c)=>`<div><span style="color:var(--mu)">${a}</span><b${c?` style="color:${c}"`:""}>${b}</b></div>`;
+const ln=(m,x1,y1,x2,y2,c,ex="")=>`<line x1="${m.X(x1)}" y1="${m.Y(y1)}" x2="${m.X(x2)}" y2="${m.Y(y2)}" stroke="${c}" stroke-width="2" ${ex}/>`;
+function draw(){
+const d=+$("d").value,xc=+$("xc").value,s=+$("sg").value;$("dO").textContent=fx(d,2);$("xO").textContent=fx(xc,2);$("sO").textContent=fx(s,2);
+const fN=x=>pdf(x,0,1),fS=x=>pdf(x,d,s);
+const zFA=xc,zH=(xc-d)/s,PFA=1-Phi(zFA),PH=1-Phi(zH),dp=zFA-zH,c=(zH+zFA)/2,beta=fS(xc)/fN(xc);
+const ym=0.5/Math.min(1,s),m=mk(640,300,-4,9,0,ym,30,26,10,10);
+let h=axes(m,[-4,-2,0,2,4,6,8],[],"variable de decisión x","");
+h+=`<path d="${area(m,fN,xc,9)}" fill="var(--fa)"/><path d="${area(m,fS,xc,9)}" fill="var(--h)"/>`;
+h+=`<path d="${curve(m,fN,-4,9)}" fill="none" stroke="var(--noise)" stroke-width="2.5"/><path d="${curve(m,fS,-4,9)}" fill="none" stroke="var(--sig)" stroke-width="2.5"/>`;
+h+=ln(m,xc,0,xc,ym*0.96,"var(--cri)")+ln(m,d/2,0,d/2,ym*0.92,"var(--mu)",'stroke-dasharray="4"');
+h+=ln(m,0,ym*0.93,d,ym*0.93,"var(--acc)")+`<text x="${m.X(d/2)}" y="${m.Y(ym*0.93)-4}" fill="var(--acc)" font-size="12" text-anchor="middle">d′ = δ = ${fx(d,2)}</text>`;
+h+=ln(m,d/2,ym*0.85,xc,ym*0.85,"var(--cri)")+`<text x="${m.X((d/2+xc)/2)}" y="${m.Y(ym*0.85)-4}" fill="var(--cri)" font-size="12" text-anchor="middle">c</text>`;
+h+=ln(m,xc,fN(xc),9,fN(xc),"var(--noise)",'stroke-dasharray="4"')+ln(m,xc,fS(xc),9,fS(xc),"var(--sig)",'stroke-dasharray="4"');
+h+=`<text x="${m.X(8.9)}" y="${m.Y(fN(xc))-3}" font-size="10" fill="var(--noise)" text-anchor="end">f(x_C|R) = ${fx(fN(xc))}</text><text x="${m.X(8.9)}" y="${m.Y(fS(xc))-3}" font-size="10" fill="var(--sig)" text-anchor="end">f(x_C|S) = ${fx(fS(xc))}</text>`;
+h+=`<text x="${m.X(0)}" y="${m.Y(fN(0))-5}" fill="var(--noise)" font-size="12" text-anchor="middle" font-weight="700">f(x|Ruido)</text><text x="${m.X(d)+8}" y="${m.Y(fS(d))-5}" fill="var(--sig)" font-size="12" text-anchor="middle" font-weight="700">f(x|Señal)</text>`;
+h+=`<text x="${m.X(xc)}" y="${m.Y(0)+24}" fill="var(--cri)" font-size="11" text-anchor="middle">criterio x_C</text><text x="${m.l+4}" y="${m.t+12}" font-size="11" fill="var(--noise)">roja = PFA = ${fx(PFA)}</text><text x="${m.l+4}" y="${m.t+26}" font-size="11" fill="var(--sig)">azul = PH = ${fx(PH)}</text>`;
+$("dist").innerHTML=h;
+$("vals").innerHTML=chip("PH",fx(PH),"var(--sig)")+chip("PFA",fx(PFA),"var(--noise)")+chip("z_H",fx(zH))+chip("z_FA",fx(zFA))+chip("d′",fx(dp),"var(--acc)")+chip("c",fx(c),"var(--cri)")+chip("β",fx(beta),"var(--cri)")+chip("ln β",fx(Math.log(beta)),"var(--cri)")+chip("d′·c",fx(dp*c),"var(--cri)")+chip("AUC",fx(Phi(d/Math.sqrt(1+s*s))));
+const r=mk(300,260,0,1,0,1,34,24,8,10);let Q=axes(r,[0,.5,1],[0,.5,1],"PFA","PH")+`<line x1="${r.X(0)}" y1="${r.Y(0)}" x2="${r.X(1)}" y2="${r.Y(1)}" stroke="var(--mu)" stroke-dasharray="4"/>`;
+let p="";for(let i=0;i<=120;i++){const x=-5+(d+10)*i/120;p+=(i?"L":"M")+r.X(1-Phi(x))+","+r.Y(1-Phi((x-d)/s))}
+$("roc").innerHTML=Q+`<path d="${p}" fill="none" stroke="var(--acc)" stroke-width="2.5"/><circle cx="${r.X(PFA)}" cy="${r.Y(PH)}" r="6" fill="var(--cri)"/>`;
+const z=mk(300,260,-3,3,-3,3,34,24,8,10),cl=a=>Math.max(-3,Math.min(3,a)),zl=a=>cl(a/s-d/s);
+$("zroc").innerHTML=axes(z,[-3,0,3],[-3,0,3],"z_FA","z_H")+`<line x1="${z.X(-3)}" y1="${z.Y(zl(-3))}" x2="${z.X(3)}" y2="${z.Y(zl(3))}" stroke="var(--acc)" stroke-width="2.5"/><line x1="${z.X(-3)}" y1="${z.Y(-3)}" x2="${z.X(3)}" y2="${z.Y(3)}" stroke="var(--mu)" stroke-dasharray="4"/><circle cx="${z.X(cl(zFA))}" cy="${z.Y(cl(zH))}" r="6" fill="var(--cri)"/><text x="${z.X(-2.9)}" y="${z.Y(2.7)}" font-size="11" fill="var(--acc)">pendiente σR/σS = ${fx(1/s,2)}</text>`;
+}
+["d","xc","sg"].forEach(i=>$(i).oninput=draw);
+const set=(a,b,c)=>()=>{$("d").value=a;$("xc").value=b;$("sg").value=c;draw()};
+$("ex1").onclick=set(0.311,0.954,1);$("ex2").onclick=set(0.713,2.054,1);$("rs").onclick=set(2,0.5,1);
+const gf=(x,b)=>x<0?0:x*Math.exp(-x/b)/(b*b),gF=(x,b)=>x<0?0:1-Math.exp(-x/b)*(b+x)/b;
+function gdraw(){const bs=+$("bs").value,x=+$("gx").value,br=0.1;$("bsO").textContent=fx(bs,2);$("gxO").textContent=fx(x,2);
+const fr=t=>gf(t,br),fs=t=>gf(t,bs),PFA=1-gF(x,br),PH=1-gF(x,bs),L=fs(x)/fr(x);
+const m=mk(300,230,0,2,0,4,30,22,8,10);
+$("gd").innerHTML=axes(m,[0,.5,1,1.5,2],[0,2,4],"x","")+`<path d="${area(m,fr,x,2)}" fill="var(--fa)"/><path d="${area(m,fs,x,2)}" fill="var(--h)"/><path d="${curve(m,fr,0.001,2)}" fill="none" stroke="var(--noise)" stroke-width="2.5"/><path d="${curve(m,fs,0.001,2)}" fill="none" stroke="var(--sig)" stroke-width="2.5"/>`+ln(m,x,0,x,4,"var(--cri)");
+const r=mk(300,230,0,1,0,1,34,24,8,10);let p="";for(let i=0;i<=150;i++){const t=0.001+3*i/150;p+=(i?"L":"M")+r.X(1-gF(t,br))+","+r.Y(1-gF(t,bs))}
+$("gr").innerHTML=axes(r,[0,.5,1],[0,.5,1],"P(FA)","P(H)")+`<line x1="${r.X(0)}" y1="${r.Y(0)}" x2="${r.X(1)}" y2="${r.Y(1)}" stroke="var(--mu)" stroke-dasharray="4"/><path d="${p}" fill="none" stroke="var(--acc)" stroke-width="2.5"/><circle cx="${r.X(PFA)}" cy="${r.Y(PH)}" r="6" fill="var(--cri)"/>`;
+$("gv").innerHTML=chip("PFA",fx(PFA),"var(--noise)")+chip("PH",fx(PH),"var(--sig)")+chip("L(x_C)",fx(L),"var(--cri)")+chip("ln L(x_C)",fx(Math.log(L)),"var(--cri)")}
+["bs","gx"].forEach(i=>$(i).oninput=gdraw);
+function calc(){const nS=+$("nS").value,nH=+$("nH").value,nR=+$("nR").value,nF=+$("nFA").value;
+const cr=(k,n)=>k<=0?0.5/n:k>=n?(n-0.5)/n:k/n,PH=cr(nH,nS),PFA=cr(nF,nR),zH=q(1-PH),zF=q(1-PFA),dp=zF-zH,c=(zH+zF)/2;
+$("cv").innerHTML=chip("PH",fx(PH),"var(--sig)")+chip("PFA",fx(PFA),"var(--noise)")+chip("z_H",fx(zH))+chip("z_FA",fx(zF))+chip("d′",fx(dp),"var(--acc)")+chip("c",fx(c),"var(--cri)")+chip("β",fx(Math.exp((zF*zF-zH*zH)/2)),"var(--cri)")+chip("ln β",fx((zF*zF-zH*zH)/2),"var(--cri)")+chip("A_d′",fx(Phi(dp/Math.SQRT2)))}
+["nS","nH","nR","nFA"].forEach(i=>$(i).oninput=calc);draw();gdraw();calc();
+</script></body></html>
